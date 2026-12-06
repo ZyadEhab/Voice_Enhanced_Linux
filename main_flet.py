@@ -120,7 +120,11 @@ if __name__ == "__main__":
     print("=== Voice-Enhanced Linux (Modern Flet UI) ===")
     ws = init_safe_workspace()
     print(f"[System] Safe workspace ready at: {ws} (mode {oct(ws.stat().st_mode & 0o777)})")
-    prewarm_models()
+    threading.Thread(
+        target=prewarm_models,
+        name="prewarm-models",
+        daemon=True,
+    ).start()
     if hasattr(ft, "run"):
         ft.run(main)
     else:
