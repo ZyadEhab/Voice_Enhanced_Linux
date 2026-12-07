@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Voice-Enhanced Linux: control Ubuntu with your voice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=Cairo:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=Cairo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0B1120;--bg2:#101a33;--card:rgba(24,36,72,.55);--inset:rgba(8,14,30,.35);--line:rgba(130,170,240,.18);--tx:#e8f0ff;--mu:#9fb0d0;--cy:#38BDF8;--in:#6366F1;--em:#10B981;--am:#FBBF24;--cr:#EF4444;--hd:'Sora','Segoe UI',system-ui,sans-serif;--bd:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f6fd;--bg2:#e6ecf9;--card:rgba(255,255,255,.8);--inset:rgba(230,238,252,.7);--line:rgba(60,90,160,.2);--tx:#0e1a38;--mu:#47587c;--cy:#0b7bb5;--em:#067a56;--am:#b57a00;--cr:#c62828;color-scheme:light}}
@@ -104,50 +104,66 @@ nav .l a:not(.btn){padding:4px 0;box-shadow:inset 0 -2px 0 transparent;transitio
 .shot:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.2) 50%,transparent 60%);transform:translateX(-100%);pointer-events:none}.shot.sw:after{animation:sheen .9s ease}@keyframes sheen{to{transform:translateX(100%)}}
 .dl{position:relative;overflow:hidden}.dl:before{content:"";position:absolute;inset:-40%;background:conic-gradient(from var(--a),transparent,rgba(56,189,248,.14),transparent 30%);animation:spin 12s linear infinite;pointer-events:none}.dl>*{position:relative}
 @media(max-width:860px){.sg{grid-template-columns:1fr 1fr}.sg>div:last-child{grid-column:1/-1}}
+
+/* ===== language + theme switchers (additions only) ===== */
+:root[data-theme="light"]{--bg:#f3f6fd;--bg2:#e6ecf9;--card:rgba(255,255,255,.8);--inset:rgba(230,238,252,.7);--line:rgba(60,90,160,.2);--tx:#0e1a38;--mu:#47587c;--cy:#0b7bb5;--em:#067a56;--am:#b57a00;--cr:#c62828;color-scheme:light}
+:root[data-theme="light"] .aur i{opacity:.1}
+.tg{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mu);font:600 14px var(--bd);cursor:pointer;transition:color .2s,border-color .2s}
+.tg:hover{color:var(--tx);border-color:var(--cy)}.tg:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+#langBtn{font-family:'Cairo','IBM Plex Sans',system-ui,sans-serif;font-weight:700}
+:root[lang="ar"]{--hd:'Cairo','Segoe UI',system-ui,sans-serif;--bd:'Cairo','Segoe UI',system-ui,sans-serif}
+:root[lang="ar"] h1,:root[lang="ar"] h2,:root[lang="ar"] h3{letter-spacing:0;line-height:1.3}
+[dir="rtl"] .m .li{right:auto;left:16px}
+[dir="rtl"] .steps{text-align:right}
+[dir="rtl"] .orb{right:auto;left:10px}
+[dir="rtl"] #prog{left:auto;right:0;transform-origin:100% 50%}
+@media(max-width:560px){nav .wrap{padding:0 14px}nav .l{gap:8px}.tg{min-width:34px;height:34px;padding:0 9px}nav .l .btn.p{padding:8px 13px!important;font-size:14px!important}}
+@media(max-width:430px){nav b .bt{display:none}}
 </style>
+<script>try{var r=document.documentElement,t=localStorage.getItem("vel-theme"),l=localStorage.getItem("vel-lang");if(t==="light"||t==="dark")r.setAttribute("data-theme",t);if(l==="ar"){r.lang="ar";r.dir="rtl"}}catch(e){}</script>
 </head>
 <body>
 <div id="prog"></div><div class="aur" aria-hidden="true"><i></i><i></i><i></i></div><div id="cg" aria-hidden="true"></div>
-<nav><div class="wrap"><b><span class="dot"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5v4M5 2v10M8 4v6M11 6v2" stroke="#04101f" stroke-width="1.8" stroke-linecap="round"/></svg></span>Voice-Enhanced Linux</b>
-<div class="l"><a href="#how">How it works</a><a href="#screens">Screenshots</a><a href="#safe">Safety</a><a href="#team">Team</a><a class="btn p" data-dl href="#get" style="padding:9px 18px;font-size:15px">Download</a></div></div></nav>
+<nav><div class="wrap"><b><span class="dot"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5v4M5 2v10M8 4v6M11 6v2" stroke="#04101f" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="bt">Voice-Enhanced Linux</span></b>
+<div class="l"><a data-t="n1" href="#how">How it works</a><a data-t="n2" href="#screens">Screenshots</a><a data-t="n3" href="#safe">Safety</a><a data-t="n4" href="#team">Team</a><button class="tg" id="langBtn" type="button">العربية</button><button class="tg" id="themeBtn" type="button" aria-label="Toggle theme"></button><a data-t="n5" class="btn p" data-dl href="#get" style="padding:9px 18px;font-size:15px">Download</a></div></div></nav>
 
-<header class="hero"><div class="wrap"><div class="orb" aria-hidden="true"><i class="r"></i><i class="r"></i><i class="r"></i><div class="core"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#04101f" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><span class="pl">“Hey Linux”</span><span class="pl" dir="rtl">«يا لينكس»</span><span class="pl">List files → 3 items</span></div>
-<h1>Speak. Ubuntu does the rest.</h1>
-<p class="lead">Voice-Enhanced Linux is an offline voice layer for Ubuntu. Say "Hey Linux" or "Ya Linux", give a command in English or Arabic, and it runs safely on your machine. Nothing leaves your computer.</p>
-<div class="cta"><a class="btn p" data-dl href="#get">Download for Ubuntu</a><a class="btn" href="#how">See how it works</a></div>
+<header class="hero"><div class="wrap"><div class="orb" aria-hidden="true"><i class="r"></i><i class="r"></i><i class="r"></i><div class="core"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#04101f" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><span class="pl">“Hey Linux”</span><span class="pl" dir="rtl">«يا لينكس»</span><span data-t="pl3" class="pl">List files → 3 items</span></div>
+<h1 data-t="h1">Speak. Ubuntu does the rest.</h1>
+<p data-t="hl" class="lead">Voice-Enhanced Linux is an offline voice layer for Ubuntu. Say "Hey Linux" or "Ya Linux", give a command in English or Arabic, and it runs safely on your machine. Nothing leaves your computer.</p>
+<div class="cta"><a data-t="hb1" class="btn p" data-dl href="#get">Download for Ubuntu</a><a data-t="hb2" class="btn" href="#how">See how it works</a></div>
 <div class="demo" id="demo" aria-label="Interactive demo of the voice command pipeline">
-<div class="pipe" id="pipe"><div class="st">Audio</div><div class="st">Whisper STT</div><div class="st">NLP Intent</div><div class="st">Safety Gate</div><div class="st">OS Exec</div></div>
-<div class="dm"><div class="box"><small>Recognized command</small><div class="rec" id="rec">Tap a command to try it</div><canvas id="wave" width="900" height="140"></canvas></div>
-<div class="box"><small>Intent and result</small><div class="rec" id="intent" style="font-size:19px;color:var(--cy)">Waiting for input</div><div class="out" id="out">System output appears here.</div></div></div>
-<div class="chips" id="chips"><small style="color:var(--mu)">Try:</small></div>
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mc"><h3 id="mt">Confirmation Required</h3><p>Do you want to close gnome-calculator?</p><div class="cd" id="cd">Auto-cancel in 8s</div><div class="bar"><i id="bar"></i></div><div class="row"><button id="no">Cancel</button><button class="ok" id="yes">Confirm</button></div></div></div>
+<div class="pipe" id="pipe"><div data-t="s1" class="st">Audio</div><div class="st">Whisper STT</div><div data-t="s3" class="st">NLP Intent</div><div data-t="s4" class="st">Safety Gate</div><div data-t="s5" class="st">OS Exec</div></div>
+<div class="dm"><div class="box"><small data-t="d1">Recognized command</small><div class="rec" id="rec">Tap a command to try it</div><canvas id="wave" width="900" height="140"></canvas></div>
+<div class="box"><small data-t="d2">Intent and result</small><div class="rec" id="intent" style="font-size:19px;color:var(--cy)">Waiting for input</div><div class="out" id="out">System output appears here.</div></div></div>
+<div class="chips" id="chips"><small data-t="try" style="color:var(--mu)">Try:</small></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mc"><h3 data-t="m1" id="mt">Confirmation Required</h3><p data-t="m2">Do you want to close gnome-calculator?</p><div class="cd" id="cd">Auto-cancel in 8s</div><div class="bar"><i id="bar"></i></div><div class="row"><button data-t="m3" id="no">Cancel</button><button data-t="m4" class="ok" id="yes">Confirm</button></div></div></div>
 </div></div></header>
-<section class="stats"><div class="wrap rv"><div class="sg"><div><b data-n="5">5</b><span>Local pipeline stages</span></div><div><b data-n="9">9</b><span>Verified commands</span></div><div><b data-n="8" data-s="s">8s</b><span>Auto-cancel gate</span></div><div><b data-n="2">2</b><span>Languages: EN and AR</span></div><div><b data-n="100" data-s="%">100%</b><span>Offline and on-device</span></div></div></div></section>
+<section class="stats"><div class="wrap rv"><div class="sg"><div><b data-n="5">5</b><span data-t="g1">Local pipeline stages</span></div><div><b data-n="9">9</b><span data-t="g2">Verified commands</span></div><div><b data-n="8" data-s="s">8s</b><span data-t="g3">Auto-cancel gate</span></div><div><b data-n="2">2</b><span data-t="g4">Languages: EN and AR</span></div><div><b data-n="100" data-s="%">100%</b><span data-t="g5">Offline and on-device</span></div></div></div></section>
 
 
-<section><div class="wrap rv"><h2>Linux power without the keyboard</h2><p class="lead">Everyday tasks like opening apps, creating files, and listing folders become a sentence. It starts with Ubuntu, so it is always there when you need it.</p>
-<div class="three"><div><h3>Fully offline</h3><p>Speech recognition runs locally with Faster-Whisper. There is no cloud account, no upload, and no internet requirement.</p></div><div><h3>Arabic and English</h3><p>Switch to a complete right-to-left Arabic interface. Commands and spoken replies work in both languages.</p></div><div><h3>Safe by design</h3><p>Sensitive actions ask first. Files live in an isolated workspace, so a misheard word cannot touch the rest of your system.</p></div></div></div></section>
+<section><div class="wrap rv"><h2 data-t="t1h">Linux power without the keyboard</h2><p data-t="t1l" class="lead">Everyday tasks like opening apps, creating files, and listing folders become a sentence. It starts with Ubuntu, so it is always there when you need it.</p>
+<div class="three"><div><h3 data-t="f1h">Fully offline</h3><p data-t="f1p">Speech recognition runs locally with Faster-Whisper. There is no cloud account, no upload, and no internet requirement.</p></div><div><h3 data-t="f2h">Arabic and English</h3><p data-t="f2p">Switch to a complete right-to-left Arabic interface. Commands and spoken replies work in both languages.</p></div><div><h3 data-t="f3h">Safe by design</h3><p data-t="f3p">Sensitive actions ask first. Files live in an isolated workspace, so a misheard word cannot touch the rest of your system.</p></div></div></div></section>
 
-<section id="screens"><div class="wrap rv"><h2>See it on a real Ubuntu desktop</h2>
-<div class="tabs" role="tablist" id="tabs"><button class="tab" role="tab" aria-selected="true">Mini-mode</button><button class="tab" role="tab" aria-selected="false">Control Center</button><button class="tab" role="tab" aria-selected="false">Safety Gate</button><button class="tab" role="tab" aria-selected="false">Arabic interface</button></div>
+<section id="screens"><div class="wrap rv"><h2 data-t="c1h">See it on a real Ubuntu desktop</h2>
+<div class="tabs" role="tablist" id="tabs"><button data-t="tb1" class="tab" role="tab" aria-selected="true">Mini-mode</button><button data-t="tb2" class="tab" role="tab" aria-selected="false">Control Center</button><button data-t="tb3" class="tab" role="tab" aria-selected="false">Safety Gate</button><button data-t="tb4" class="tab" role="tab" aria-selected="false">Arabic interface</button></div>
 <div class="shot" id="shot"><img id="simg" alt="Voice-Enhanced Linux screenshot"></div><p class="cap" id="cap"></p></div></section>
 
-<section id="how"><div class="wrap rv"><h2>What happens when you speak</h2><p class="lead">Every command passes through five visible stages, and the Control Center shows each one live.</p>
-<div class="flow"><div><h3>Audio</h3><p>Your microphone captures the command after the wake word.</p></div><div><h3>Whisper STT</h3><p>Faster-Whisper turns speech into text on your device.</p></div><div><h3>NLP intent</h3><p>The text is matched to an action such as LIST_FILES.</p></div><div><h3>Safety gate</h3><p>Risky actions wait for your confirmation.</p></div><div><h3>OS execution</h3><p>The command runs and the result is shown and spoken.</p></div></div></div></section>
+<section id="how"><div class="wrap rv"><h2 data-t="w1h">What happens when you speak</h2><p data-t="w1l" class="lead">Every command passes through five visible stages, and the Control Center shows each one live.</p>
+<div class="flow"><div><h3 data-t="w2h">Audio</h3><p data-t="w2p">Your microphone captures the command after the wake word.</p></div><div><h3>Whisper STT</h3><p data-t="w3p">Faster-Whisper turns speech into text on your device.</p></div><div><h3 data-t="w4h">NLP intent</h3><p data-t="w4p">The text is matched to an action such as LIST_FILES.</p></div><div><h3 data-t="w5h">Safety gate</h3><p data-t="w5p">Risky actions wait for your confirmation.</p></div><div><h3 data-t="w6h">OS execution</h3><p data-t="w6p">The command runs and the result is shown and spoken.</p></div></div></div></section>
 
-<section id="safe"><div class="wrap split rv"><div><h2>It asks before it acts</h2><p class="lead">Closing an application or running a sensitive command opens a confirmation. If you do nothing, it cancels itself after 8 seconds, so an accidental phrase never becomes an accidental action.</p><div class="cta"><button class="btn" id="tryGate">Try the safety gate</button></div></div>
+<section id="safe"><div class="wrap split rv"><div><h2 data-t="sf1">It asks before it acts</h2><p data-t="sf2" class="lead">Closing an application or running a sensitive command opens a confirmation. If you do nothing, it cancels itself after 8 seconds, so an accidental phrase never becomes an accidental action.</p><div class="cta"><button data-t="sf3" class="btn" id="tryGate">Try the safety gate</button></div></div>
 <div><div class="seg" role="group" aria-label="Interface language"><button aria-pressed="true" data-l="en">English</button><button aria-pressed="false" data-l="ar">العربية</button></div>
 <div class="bil" id="bil" dir="ltr" lang="en"></div></div></div></section>
 
-<section id="get"><div class="wrap rv"><div class="dl"><h2>Get Voice-Enhanced Linux</h2><p class="lead">Free to download and built for Ubuntu. Install it once and the floating mini-mode starts with your desktop.</p>
-<div class="cta"><a class="btn p" data-dl href="https://www.mediafire.com/file/brfm320i1r5zzuo/voice-enhanced-linux_1.0_amd64.deb/file" id="dl" target="_blank" rel="noopener">Download now</a><a class="btn" data-gh href="https://github.com/ZyadEhab/Voice_Enhanced_Linux/tree/feat/flet-modern-gui" id="gh" target="_blank" rel="noopener">View source on GitHub</a></div>
-<div class="steps"><div><b>Download</b>Get the package from the button above.</div><div><b>Install</b>Follow the instructions included in the package.</div><div><b>Say "Hey Linux"</b>The mini-mode launches at login, ready to listen.</div></div></div></div></section>
+<section id="get"><div class="wrap rv"><div class="dl"><h2 data-t="dl1">Get Voice-Enhanced Linux</h2><p data-t="dl2" class="lead">Free to download and built for Ubuntu. Install it once and the floating mini-mode starts with your desktop.</p>
+<div class="cta"><a data-t="dl3" class="btn p" data-dl href="https://www.mediafire.com/file/brfm320i1r5zzuo/voice-enhanced-linux_1.0_amd64.deb/file" id="dl" target="_blank" rel="noopener">Download now</a><a data-t="dl4" class="btn" data-gh href="https://github.com/ZyadEhab/Voice_Enhanced_Linux/tree/feat/flet-modern-gui" id="gh" target="_blank" rel="noopener">View source on GitHub</a></div>
+<div class="steps"><div data-t="st1"><b>Download</b>Get the package from the button above.</div><div data-t="st2"><b>Install</b>Follow the instructions included in the package.</div><div data-t="st3"><b>Say "Hey Linux"</b>The mini-mode launches at login, ready to listen.</div></div></div></div></section>
 
-<section id="team"><div class="wrap rv"><h2>Built by seven students who wanted to talk to their computers</h2><p class="lead">Voice-Enhanced Linux is a graduation project from the Faculty of Science, Capital University (formerly Helwan University). Thank you to everyone who designed, built, tested, and refined it.</p>
+<section id="team"><div class="wrap rv"><h2 data-t="tm1">Built by seven students who wanted to talk to their computers</h2><p data-t="tm2" class="lead">Voice-Enhanced Linux is a graduation project from the Faculty of Science, Capital University (formerly Helwan University). Thank you to everyone who designed, built, tested, and refined it.</p>
 <div class="team" id="tm"></div>
-<div class="sup"><span style="color:var(--cy);font-size:14.5px">Project supervisor</span><h3>Dr. Islam Ahmed Yassin</h3><p>Thank you for the guidance, the challenging questions, and the trust that turned an idea into a working system.</p></div></div></section>
+<div class="sup"><span data-t="tm3" style="color:var(--cy);font-size:14.5px">Project supervisor</span><h3>Dr. Islam Ahmed Yassin</h3><p data-t="tm4">Thank you for the guidance, the challenging questions, and the trust that turned an idea into a working system.</p></div></div></section>
 
-<footer><div class="wrap"><span>Voice-Enhanced Linux. Offline Bilingual Voice Control Layer for Ubuntu.</span><span>Capital University (Formerly Helwan University), Faculty of Science</span></div></footer>
+<footer><div class="wrap"><span data-t="ft1">Voice-Enhanced Linux. Offline Bilingual Voice Control Layer for Ubuntu.</span><span data-t="ft2">Capital University (Formerly Helwan University), Faculty of Science</span></div></footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -157,12 +173,21 @@ const CAPS=["The floating capsule loads with Ubuntu. The green ear means the off
 const TEAM=[["Zyad Ehab Abd El-Maksoud","Team Leader","https://www.linkedin.com/in/zyad-ehab/"],["Kareem Ibrahim Salah El-Din","Speech-to-Text (STT)","https://www.linkedin.com/in/karim-ibrahim-ba675b372/"],["Zyad Khaled Mohamed","NLP and Intent Recognition","https://www.linkedin.com/in/zeyad-khaled-55547b271/"],["Mohamed Sayed El-Dahdahi","Execution and Validation","https://www.linkedin.com/in/mohamed-eldhdahy/"],["Kareem Amr Mohamed","File and App Management","https://www.linkedin.com/in/kareem-amr-107901454/"],["Abdelrahman Khaled Mohamed","GUI / UX and Voice Feedback","https://www.linkedin.com/in/abdelrahman-khaled-976746357/"],["Mohamed Sayed Youssef","Testing and Integration","https://www.linkedin.com/in/mohamed-sayed-1b2659279/"]];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// i18n state
+const UI={en:{listen:'Listening…',wait:'Waiting for input',conf:'Waiting for your confirmation…',canc:'Cancelled. Nothing was changed.',cd:s=>'Auto-cancel in '+s+'s',tap:'Tap a command to try it',sys:'System output appears here.',toastLink:k=>'Add your '+k+' link in the LINKS settings of this page.'},ar:{listen:'جارٍ الاستماع…',wait:'في انتظار الإدخال',conf:'في انتظار تأكيدك…',canc:'تم الإلغاء. لم يتغير أي شيء.',cd:s=>'إلغاء تلقائي بعد '+s+' ث',tap:'اضغط على أمر لتجربته',sys:'ستظهر مخرجات النظام هنا.',toastLink:k=>'أضف رابط '+(k==='github'?'GitHub':'التحميل')+' في إعدادات LINKS بهذه الصفحة.'}};
+let L=document.documentElement.lang==='ar'?'ar':'en',ci=0;
+const T=(k,a)=>{const v=UI[L][k];return typeof v==='function'?v(a):v};
+const CAPS_AR=["تظهر الكبسولة العائمة مع تشغيل أوبونتو. الأذن الخضراء تعني أن كلمة التنبيه تعمل دون إنترنت وتنتظر صوتك.","مركز التحكم الكامل: المراحل المباشرة، وقياسات المعالج والذاكرة، والأوامر السريعة، ومساحة العمل الآمنة.","قبل تنفيذ أي أمر حساس تظهر نافذة تأكيد تلغي نفسها بعد 8 ثوانٍ.","التطبيق نفسه بالعربية بتخطيط كامل من اليمين إلى اليسار. فهم الأمر وعرض الملفات."];
+const ROLES_AR=["قائد الفريق","تحويل الكلام إلى نص (STT)","معالجة اللغة وفهم النية","التنفيذ والتحقق","إدارة الملفات والتطبيقات","الواجهة وتجربة المستخدم والرد الصوتي","الاختبار والدمج"];
+const AR={"title": "Voice-Enhanced Linux: تحكّم في أوبونتو بصوتك", "n1": "كيف يعمل", "n2": "لقطات الشاشة", "n3": "الأمان", "n4": "الفريق", "n5": "تحميل", "h1": "تحدّث. أوبونتو يتولّى الباقي.", "hl": "Voice-Enhanced Linux طبقة صوتية تعمل دون إنترنت على أوبونتو. قل «Hey Linux» أو «يا لينكس»، وأعطِ أمرك بالعربية أو الإنجليزية، وسيُنفَّذ بأمان على جهازك. لا شيء يغادر حاسوبك.", "hb1": "تحميل لنظام أوبونتو", "hb2": "اكتشف كيف يعمل", "pl3": "اعرض الملفات ← ٣ عناصر", "s1": "الصوت", "s3": "فهم النية", "s4": "بوابة الأمان", "s5": "تنفيذ النظام", "d1": "الأمر المسموع", "d2": "النية والنتيجة", "try": "جرّب:", "m1": "مطلوب تأكيد", "m2": "هل تريد إغلاق gnome-calculator؟", "m3": "إلغاء", "m4": "تأكيد", "g1": "مراحل المعالجة المحلية", "g2": "أوامر تم التحقق منها", "g3": "بوابة الإلغاء التلقائي", "g4": "اللغات: عربي وإنجليزي", "g5": "دون إنترنت وعلى جهازك", "t1h": "قوة لينكس بلا لوحة مفاتيح", "t1l": "المهام اليومية مثل فتح التطبيقات وإنشاء الملفات وعرض المجلدات تصبح جملة واحدة. يبدأ مع أوبونتو، فيكون جاهزًا دائمًا عندما تحتاجه.", "f1h": "يعمل دون إنترنت", "f1p": "يعمل التعرف على الكلام محليًا عبر Faster-Whisper. لا حساب سحابي ولا رفع ملفات ولا حاجة إلى الإنترنت.", "f2h": "عربي وإنجليزي", "f2p": "بدّل إلى واجهة عربية كاملة من اليمين إلى اليسار. الأوامر والردود المنطوقة تعمل باللغتين.", "f3h": "آمن بالتصميم", "f3p": "الإجراءات الحساسة تطلب موافقتك أولًا. الملفات تعيش في مساحة عمل معزولة، فلا يمكن لكلمة مسموعة خطأً أن تمس بقية نظامك.", "c1h": "شاهده على سطح مكتب أوبونتو حقيقي", "tb1": "الوضع المصغّر", "tb2": "مركز التحكم", "tb3": "بوابة الأمان", "tb4": "الواجهة العربية", "w1h": "ماذا يحدث عندما تتكلم", "w1l": "يمر كل أمر بخمس مراحل ظاهرة، ويعرض مركز التحكم كل مرحلة مباشرةً.", "w2h": "الصوت", "w2p": "يلتقط الميكروفون أمرك بعد كلمة التنبيه.", "w3p": "يحوّل Faster-Whisper الكلام إلى نص على جهازك.", "w4h": "فهم النية", "w4p": "يُطابَق النص مع إجراء مثل LIST_FILES.", "w5h": "بوابة الأمان", "w5p": "الإجراءات الخطرة تنتظر تأكيدك.", "w6h": "تنفيذ النظام", "w6p": "يُنفَّذ الأمر وتُعرض النتيجة وتُنطق.", "sf1": "يسألك قبل أن يتصرف", "sf2": "إغلاق تطبيق أو تنفيذ أمر حساس يفتح نافذة تأكيد. إن لم تفعل شيئًا يلغي نفسه بعد 8 ثوانٍ، فلا تتحول عبارة عابرة إلى إجراء غير مقصود.", "sf3": "جرّب بوابة الأمان", "dl1": "حمّل Voice-Enhanced Linux", "dl2": "مجاني للتحميل ومصمم لأوبونتو. ثبّته مرة واحدة ويبدأ الوضع المصغّر العائم مع سطح المكتب.", "dl3": "حمّل الآن", "dl4": "عرض الكود على GitHub", "st1": "<b>التحميل</b>احصل على الحزمة من الزر أعلاه.", "st2": "<b>التثبيت</b>اتبع التعليمات المرفقة في الحزمة.", "st3": "<b>قل «Hey Linux»</b>يبدأ الوضع المصغّر عند تسجيل الدخول وجاهز للاستماع.", "tm1": "بناه سبعة طلاب أرادوا أن يتحدثوا إلى حواسيبهم", "tm2": "Voice-Enhanced Linux مشروع تخرج من كلية العلوم، جامعة العاصمة (حلوان سابقًا). شكرًا لكل من صمّمه وبناه واختبره وصقله.", "tm3": "المشرف على المشروع", "tm4": "شكرًا على التوجيه والأسئلة الصعبة والثقة التي حوّلت فكرة إلى نظام يعمل.", "ft1": "Voice-Enhanced Linux. طبقة تحكم صوتي ثنائية اللغة تعمل دون إنترنت لأوبونتو.", "ft2": "جامعة العاصمة (حلوان سابقًا)، كلية العلوم"};const EN={};
+$$('[data-t]').forEach(e=>{EN[e.dataset.t]=e.dataset.t==='h1'?e.textContent:e.innerHTML});EN.title=document.title;
+function buildH1(t){const h=$('.hero h1');h.setAttribute('aria-label',t);h.innerHTML=t.split(' ').map((w,i)=>`<span class="hw" aria-hidden="true"><span class="${/^(Ubuntu|أوبونتو)/.test(w)?'gt':''}" style="--i:${i}">${w}</span></span>`).join(' ')}
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)};
-$$('[data-dl],[data-gh]').forEach(a=>{const k=a.hasAttribute('data-gh')?'github':'download';if(a.id==='dl'||a.id==='gh'){if(LINKS[k]!=='#'){a.href=LINKS[k];a.target='_blank';a.rel='noopener'}else a.addEventListener('click',e=>{e.preventDefault();toast('Add your '+k+' link in the LINKS settings of this page.')})}});
-$('#tm').innerHTML=TEAM.map(([n,r,u])=>`<div class="m"><a class="li" href="${u}" target="_blank" rel="noopener noreferrer" aria-label="${n} on LinkedIn" title="${n} on LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a><div class="av">${n.split(' ').map(w=>w[0]).slice(0,2).join('')}</div><h3>${n}</h3><span>${r}</span></div>`).join('');
+$$('[data-dl],[data-gh]').forEach(a=>{const k=a.hasAttribute('data-gh')?'github':'download';if(a.id==='dl'||a.id==='gh'){if(LINKS[k]!=='#'){a.href=LINKS[k];a.target='_blank';a.rel='noopener'}else a.addEventListener('click',e=>{e.preventDefault();toast(T('toastLink',k))})}});
+$('#tm').innerHTML=TEAM.map(([n,r,u],i)=>`<div class="m"><a class="li" href="${u}" target="_blank" rel="noopener noreferrer" aria-label="${n} on LinkedIn" title="${n} on LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a><div class="av">${n.split(' ').map(w=>w[0]).slice(0,2).join('')}</div><h3>${n}</h3><span data-r="${i}">${r}</span></div>`).join('');
 // screenshots
 const tabs=$$('.tab'),simg=$('#simg');simg.src=IMG[0];
-function pick(i){tabs.forEach((t,k)=>t.setAttribute('aria-selected',k===i));simg.style.opacity=0;simg.style.transform='scale(1.03)';setTimeout(()=>{simg.src=IMG[i];simg.style.opacity=1;simg.style.transform='none'},200);$('#cap').textContent=CAPS[i]}
+function pick(i){tabs.forEach((t,k)=>t.setAttribute('aria-selected',k===i));simg.style.opacity=0;simg.style.transform='scale(1.03)';setTimeout(()=>{simg.src=IMG[i];simg.style.opacity=1;simg.style.transform='none'},200);ci=i;$('#cap').textContent=(L==='ar'?CAPS_AR:CAPS)[i]}
 tabs.forEach((t,i)=>t.onclick=()=>pick(i));$('#cap').textContent=CAPS[0];
 const shot=$('#shot');shot.onmousemove=e=>{if(RM)return;const r=shot.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;simg.style.transform=`rotateY(${x*5}deg) rotateX(${-y*5}deg)`};shot.onmouseleave=()=>simg.style.transform='none';
 // bilingual
@@ -170,19 +195,20 @@ const BIL={en:{d:'ltr',h:'Control Center',a:'Recognized command: List files',b:'
 function lang(l){const o=BIL[l],b=$('#bil');b.dir=o.d;b.lang=l;b.innerHTML=`<h3>${o.h}</h3><p>${o.a}</p><p>${o.b}</p>`;$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===l))}
 $$('.seg button').forEach(b=>b.onclick=()=>lang(b.dataset.l));lang('en');
 // demo
-const CMDS=[["Open calculator","OPEN_APPLICATION","Opened <b>gnome-calculator</b>.",0],["List files","LIST_FILES","You have 3 items: notes, demo.txt, project.txt.",0],["Close calculator","CLOSE_APPLICATION","Closed <b>gnome-calculator</b>.",1],["Create file demo","CREATE_FILE","Created <b>demo.txt</b> in the Safe Workspace.",0]];
+const CMDS_EN=[["Open calculator","OPEN_APPLICATION","Opened <b>gnome-calculator</b>.",0],["List files","LIST_FILES","You have 3 items: notes, demo.txt, project.txt.",0],["Close calculator","CLOSE_APPLICATION","Closed <b>gnome-calculator</b>.",1],["Create file demo","CREATE_FILE","Created <b>demo.txt</b> in the Safe Workspace.",0]];
+const CMDS_AR=[["افتح الآلة الحاسبة","OPEN_APPLICATION","تم فتح <b>gnome-calculator</b>.",0],["اعرض الملفات","LIST_FILES","لديك ٣ عناصر: notes, demo.txt, project.txt.",0],["أغلق الآلة الحاسبة","CLOSE_APPLICATION","تم إغلاق <b>gnome-calculator</b>.",1],["أنشئ ملف تجريبي","CREATE_FILE","تم إنشاء <b>demo.txt</b> في مساحة العمل الآمنة.",0]];let CMDS=CMDS_EN;
 const st=$$('#pipe .st'),rec=$('#rec'),intent=$('#intent'),out=$('#out'),modal=$('#modal');
-let busy=false,auto=true,amp=0.15,cdT,gateRes;
+let busy=false,auto=true,amp=0.15,cdT,gateRes,lastI=-1,lastC=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-CMDS.forEach((c,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=c[0];b.onclick=()=>{auto=false;run(i,true)};$('#chips').appendChild(b)});
-function gate(manual){return new Promise(res=>{gateRes=res;modal.classList.add('show');let s=8;const bar=$('#bar'),cd=$('#cd');bar.style.transition='none';bar.style.width='100%';requestAnimationFrame(()=>{bar.style.transition='width 8s linear';bar.style.width='0%'});cd.textContent='Auto-cancel in 8s';clearInterval(cdT);cdT=setInterval(()=>{s--;cd.textContent='Auto-cancel in '+s+'s';if(s<=0)done(false)},1000);if(!manual)setTimeout(()=>done(true),2600)})}
+function buildChips(){$$('#chips .chip').forEach(c=>c.remove());CMDS.forEach((c,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=c[0];b.onclick=()=>{auto=false;run(i,true)};$('#chips').appendChild(b)})}buildChips();
+function gate(manual){return new Promise(res=>{gateRes=res;modal.classList.add('show');let s=8;const bar=$('#bar'),cd=$('#cd');bar.style.transition='none';bar.style.width='100%';requestAnimationFrame(()=>{bar.style.transition='width 8s linear';bar.style.width='0%'});cd.textContent=T('cd',8);clearInterval(cdT);cdT=setInterval(()=>{s--;cd.textContent=T('cd',s);if(s<=0)done(false)},1000);if(!manual)setTimeout(()=>done(true),2600)})}
 function done(v){clearInterval(cdT);modal.classList.remove('show');if(gateRes){gateRes(v);gateRes=null}}
 $('#yes').onclick=()=>done(true);$('#no').onclick=()=>done(false);
-async function run(i,manual){if(busy)return;busy=true;const [t,it,res,g]=CMDS[i];st.forEach(s=>s.className='st');out.textContent='Listening…';intent.textContent='Waiting for input';rec.textContent='';
+async function run(i,manual){if(busy)return;busy=true;const [t,it,res,g]=CMDS[i];lastI=i;lastC=false;st.forEach(s=>s.className='st');out.textContent=T('listen');intent.textContent=T('wait');rec.textContent='';
  st[0].classList.add('on');amp=1;await sleep(700);st[0].className='st done';st[1].classList.add('on');
  for(const ch of t){rec.textContent+=ch;await sleep(RM?0:45)}amp=.2;await sleep(400);st[1].className='st done';st[2].classList.add('on');intent.textContent=it;await sleep(700);st[2].className='st done';
- st[3].classList.add('on');let ok=true;if(g){st[3].className='st warn';out.textContent='Waiting for your confirmation…';ok=await gate(manual)}await sleep(300);
- if(!ok){st[3].className='st warn';out.textContent='Cancelled. Nothing was changed.';busy=false;return}
+ st[3].classList.add('on');let ok=true;if(g){st[3].className='st warn';out.textContent=T('conf');ok=await gate(manual)}await sleep(300);
+ if(!ok){st[3].className='st warn';lastC=true;out.textContent=T('canc');busy=false;return}
  st[3].className='st done';st[4].classList.add('on');await sleep(600);st[4].className='st done';out.innerHTML=res;busy=false}
 $('#tryGate').onclick=()=>{auto=false;document.getElementById('demo').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>run(2,true),600)};
 // waveform
@@ -191,7 +217,31 @@ function draw(){const w=cv.width,h=cv.height;cx.clearRect(0,0,w,h);const n=64,g=
  for(let i=0;i<n;i++){const a=(Math.sin(ph+i*.5)*.5+.5)*(Math.sin(ph*.6+i*.17)*.5+.5);const bh=6+a*amp*(h-12);const x=i*(w/n)+3;cx.beginPath();cx.roundRect(x,h/2-bh/2,w/n-6,bh,4);cx.fill()}amp+= (.12-amp)*.01;requestAnimationFrame(draw)}
 if(!RM)draw();
 let ai=0;(async function loop(){await sleep(2200);while(auto&&!RM){if(!busy&&!document.hidden){await run(ai++%CMDS.length,false);await sleep(2600)}else await sleep(500)}})();
-if(RM){out.innerHTML=CMDS[1][2];intent.textContent=CMDS[1][1];rec.textContent=CMDS[1][0]}
+if(RM){lastI=1;out.innerHTML=CMDS[1][2];intent.textContent=CMDS[1][1];rec.textContent=CMDS[1][0]}
+// language + theme
+const SUN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',MOON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const mqL=matchMedia('(prefers-color-scheme: light)');
+const effTheme=()=>document.documentElement.dataset.theme||(mqL.matches?'light':'dark');
+function refreshTheme(){const t=effTheme(),b=$('#themeBtn');b.innerHTML=t==='dark'?SUN:MOON;b.setAttribute('aria-label',L==='ar'?(t==='dark'?'التبديل إلى الوضع الفاتح':'التبديل إلى الوضع الداكن'):(t==='dark'?'Switch to light mode':'Switch to dark mode'))}
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('vel-theme',t)}catch(e){}refreshTheme()}
+$('#themeBtn').onclick=()=>setTheme(effTheme()==='dark'?'light':'dark');
+mqL.addEventListener('change',refreshTheme);
+function setLang(l,save){
+ L=l;const r=document.documentElement;r.lang=l;r.dir=l==='ar'?'rtl':'ltr';
+ const D=l==='ar'?AR:EN;
+ $$('[data-t]').forEach(e=>{if(e.dataset.t!=='h1')e.innerHTML=D[e.dataset.t]});
+ document.title=D.title;buildH1(D.h1);
+ CMDS=l==='ar'?CMDS_AR:CMDS_EN;buildChips();
+ $$('[data-r]').forEach(s=>{s.textContent=l==='ar'?ROLES_AR[s.dataset.r]:TEAM[s.dataset.r][1]});
+ $('#cap').textContent=(l==='ar'?CAPS_AR:CAPS)[ci];
+ $$('[data-s]').forEach(b=>{if(!b.dataset.s0)b.dataset.s0=b.dataset.s;b.dataset.s=(l==='ar'&&b.dataset.s0==='s')?' ث':b.dataset.s0;b.textContent=b.textContent.replace(/\D+$/,'')+b.dataset.s});
+ if(!busy){if(lastI<0){rec.textContent=T('tap');intent.textContent=T('wait');out.textContent=T('sys')}else{rec.textContent=CMDS[lastI][0];intent.textContent=CMDS[lastI][1];if(lastC)out.textContent=T('canc');else out.innerHTML=CMDS[lastI][2]}}
+ const lb=$('#langBtn');lb.textContent=l==='ar'?'English':'العربية';lb.lang=l==='ar'?'en':'ar';lb.setAttribute('aria-label',l==='ar'?'Switch to English':'التبديل إلى العربية');
+ refreshTheme();
+ if(save){try{localStorage.setItem('vel-lang',l)}catch(e){}}
+}
+$('#langBtn').onclick=()=>setLang(L==='ar'?'en':'ar',true);
+setLang(L);
 // reveal
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});$$('.rv').forEach(e=>io.observe(e));
 (function(){
@@ -199,7 +249,7 @@ const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
 const pr=q('#prog'),nv=q('nav');
 const onS=()=>{const m=document.documentElement.scrollHeight-innerHeight;pr.style.transform='scaleX('+(m>0?scrollY/m:0)+')';nv.classList.toggle('sc',scrollY>20)};
 addEventListener('scroll',onS,{passive:true});onS();
-const h=q('.hero h1');if(h){const t=h.textContent;h.setAttribute('aria-label',t);h.innerHTML=t.split(' ').map((w,i)=>`<span class="hw" aria-hidden="true"><span class="${w.startsWith('Ubuntu')?'gt':''}" style="--i:${i}">${w}</span></span>`).join(' ')}
+const h=q('.hero h1');if(h)buildH1(h.textContent);
 ['.three','.flow','.steps','.team','.sg'].forEach(s=>qa(s).forEach(g=>{g.classList.add('stg');[...g.children].forEach((c,i)=>c.style.setProperty('--i',i))}));
 qa('.m,.flow>div,.steps>div,.sg>div,.bil').forEach(e=>e.addEventListener('pointermove',ev=>{const r=e.getBoundingClientRect();e.style.setProperty('--mx',ev.clientX-r.left+'px');e.style.setProperty('--my',ev.clientY-r.top+'px')}));
 const cnt=b=>{const n=+b.dataset.n,s=b.dataset.s||'';if(RM){b.textContent=n+s;return}const t0=performance.now();(function f(t){const p=Math.min((t-t0)/1500,1),e=1-Math.pow(1-p,3);b.textContent=Math.round(n*e)+s;if(p<1)requestAnimationFrame(f)})(t0)};
