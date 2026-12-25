@@ -26,7 +26,9 @@ SAFE_WORKSPACE = Path.home() / "VoiceLinuxWorkspace"
 
 
 def init_safe_workspace() -> Path:
-    SAFE_WORKSPACE.mkdir(parents=True, exist_ok=True)
+    if SAFE_WORKSPACE.is_symlink():
+        raise OSError("The workspace must not be a symbolic link")
+    SAFE_WORKSPACE.mkdir(mode=0o700, parents=True, exist_ok=True)
     SAFE_WORKSPACE.chmod(0o700)
     return SAFE_WORKSPACE
 
