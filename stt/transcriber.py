@@ -59,7 +59,15 @@ def _get_model():
 def _prepare(audio) -> np.ndarray:
     if audio is None:
         return np.zeros(0, dtype=np.float32)
-    return np.asarray(audio, dtype=np.float32).reshape(-1)
+    try:
+        samples = np.asarray(audio, dtype=np.float32)
+    except (ValueError, TypeError, OverflowError) as exc:
+        raise TranscriptionError("Invalid recording format") from exc
+    if samples.ndim == 2 and samples.shape[1] == 1:
+        samples = samples[:, 0]
+    if samples.ndim != 1 or not np.isfinite(samples).all():
+        raise TranscriptionError("Expected finite mono audio samples")
+    return samples
 
 
 def _run(model, audio: np.ndarray, language: Optional[str], use_prompt: bool):
@@ -104,12 +112,11 @@ def transcribe_detailed(audio, language: Optional[str] = None,
                    (probability is not None and probability < MIN_LANGUAGE_PROB)))
         if unsure:
             candidates = []
-            if text and detected in SUPPORTED_LANGUAGES:
-                candidates.append((avg if avg is not None else 0.0, text, detected))
+            if text and detected in SUPPORTED_LANGUAGES and avg is not None and avg >= MIN_AVG_LOGPROB:
+                candidates.append((avg, text, detected))
             for lang in SUPPORTED_LANGUAGES:
                 t, a, _ = _run(model, work, lang, cfg.use_prompt)
-                a = a if a is not None else 0.0
-                if t and a >= MIN_AVG_LOGPROB:
+                if t and a is not None and a >= MIN_AVG_LOGPROB:
                     candidates.append((a, t, lang))
             if candidates:
                 _, text, chosen = max(candidates)
@@ -120,6 +127,8 @@ def transcribe_detailed(audio, language: Optional[str] = None,
     except Exception as exc:
         raise TranscriptionError(f"Recognition failed: {exc}") from exc
 
+    if text and chosen in SUPPORTED_LANGUAGES and not unsure and avg is not None and avg < MIN_AVG_LOGPROB:
+        return TranscriptionResult("", "", detected, probability, duration, "low_confidence")
     if not text:
         reason = ("unsupported_language"
                   if detected is not None and detected not in SUPPORTED_LANGUAGES else "silence")

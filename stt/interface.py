@@ -58,7 +58,7 @@ class TranscriptionResult:
     detected_language: Optional[str] = None    # raw Whisper code, even if unsupported
     language_probability: Optional[float] = None
     duration_s: float = 0.0                    # length of the recorded audio
-    reason: Optional[str] = None               # "silence" | "too_short" | "unsupported_language" | None
+    reason: Optional[str] = None               # "silence" | "too_short" | "unsupported_language" | "low_confidence" | None
 
 
 def transcribe_detailed(audio, language: Optional[str] = None) -> TranscriptionResult:
