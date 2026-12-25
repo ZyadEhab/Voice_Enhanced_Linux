@@ -102,6 +102,7 @@ class App:
         self._confirm_win: Optional[tk.Toplevel] = None
 
         self.lang_var = tk.StringVar(value="en")
+        self._pipeline_language = "en"
         self.voice_var = tk.BooleanVar(value=True)
 
         self._configure_window()
@@ -321,6 +322,7 @@ class App:
         self.listen_btn.state(["disabled"])
         self._reset_for_new_command()
         language = self.lang_var.get()
+        self._pipeline_language = language
         threading.Thread(target=self._run_pipeline, args=(language,), daemon=True).start()
 
     def _run_pipeline(self, language: str) -> None:
@@ -371,15 +373,20 @@ class App:
                 if self._closing or not self._voice_on:
                     continue
                 self.emit(Event("listening", "speaking"))
-                self._speak(message, language)
-                self.emit(Event("listening", "processing" if self._busy else "ready"))
+                try:
+                    self._speak(message, language)
+                except Exception:
+                    # Voice failure must not stop the queue worker or freeze the GUI.
+                    pass
+                finally:
+                    self.emit(Event("listening", "processing" if self._busy else "ready"))
             finally:
                 self._tts_queue.task_done()
 
     # ------------------------------------------------------------ confirmation
     def confirm(self, prompt: str) -> bool:
         """Called from the pipeline thread. Blocks until the user answers (or 10 s)."""
-        request = _ConfirmRequest(prompt, self.lang_var.get())
+        request = _ConfirmRequest(prompt, self._pipeline_language)
         self._queue.put(request)
         request.done.wait(CONFIRM_TIMEOUT_SECONDS + 3)
         return request.answer

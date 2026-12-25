@@ -48,7 +48,8 @@ def _name_problem(value):
     """Return a reason string if the name is unsafe, else None."""
     if not isinstance(value, str) or not value.strip():
         return "The name is empty or invalid."
-    if value in {".", ".."}:
+    value = value.strip()
+    if value.startswith("."):
         return "That name is not allowed."
     if "/" in value or "\\" in value or "\x00" in value:
         return "Invalid characters in name. Path traversal blocked."
@@ -65,7 +66,7 @@ def validate(intent_data: dict) -> ValidationResult:
     if not isinstance(intent_data, dict):
         return _reject("Invalid command.")
     intent = intent_data.get("intent")
-    params = intent_data.get("params") or {}
+    params = intent_data.get("params", {})
     if not isinstance(params, dict):
         return _reject("Invalid command parameters.")
 
@@ -74,7 +75,9 @@ def validate(intent_data: dict) -> ValidationResult:
         return _reject("Intent not allowed or recognized.")
 
     # 2. Parameters the NLP layer reported as missing
-    missing = intent_data.get("missing") or []
+    missing = intent_data.get("missing", [])
+    if not isinstance(missing, (list, tuple)):
+        return _reject("Invalid missing-information list.")
     if missing:
         return _reject("Missing information: " + ", ".join(map(str, missing)) + ".")
 

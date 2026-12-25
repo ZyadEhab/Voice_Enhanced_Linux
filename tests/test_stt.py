@@ -224,3 +224,25 @@ def test_wer():
     assert metrics.wer("open firefox", "open") == 0.5
     assert metrics.wer("show my files", "show me files please") == pytest.approx(2 / 3)
     assert metrics.wer("", "") == 0.0
+
+@pytest.mark.parametrize("audio", [
+    np.ones((3200, 2), dtype=np.float32),
+    np.full(3200, np.nan, dtype=np.float32),
+    np.full(3200, np.inf, dtype=np.float32),
+])
+def test_invalid_audio_refused(audio):
+    with pytest.raises(TranscriptionError):
+        interface.transcribe(audio)
+
+
+def test_low_confidence_forced_language_refused(monkeypatch, speech_audio):
+    use_model(monkeypatch, FakeModel("Delete notes", "ar"))
+    result = interface.transcribe_detailed(speech_audio, language="en")
+    assert result.text == ""
+    assert result.reason == "low_confidence"
+
+
+def test_low_confidence_auto_candidates_refused(monkeypatch, speech_audio):
+    use_model(monkeypatch, FakeModel("Delete notes", "fr", detected="ar", prob=0.3))
+    result = interface.transcribe_detailed(speech_audio)
+    assert result.text == ""

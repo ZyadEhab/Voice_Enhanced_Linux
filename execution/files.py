@@ -26,7 +26,8 @@ MESSAGES = {
         "name_dots": "That name is not allowed.",
         "name_hidden": "Names cannot start with a dot.",
         "name_long": "The name is too long.",
-        "outside": "That location is outside the safe folder.",
+        "outside": "That location is outside the safe folder or is a symbolic link.",
+        "ambiguous": "More than one item matches {name}. Please specify the exact name.",
         "file_created": "File {name} was created.",
         "folder_created": "Folder {name} was created.",
         "exists": "{name} already exists.",
@@ -44,7 +45,8 @@ MESSAGES = {
         "name_dots": "هذا الاسم غير مسموح.",
         "name_hidden": "لا يمكن أن يبدأ الاسم بنقطة.",
         "name_long": "الاسم طويل جدا.",
-        "outside": "هذا المكان خارج المجلد الآمن.",
+        "outside": "هذا المكان خارج المجلد الآمن أو رابط رمزي.",
+        "ambiguous": "يوجد أكثر من عنصر يطابق {name}. حدد الاسم بالضبط.",
         "file_created": "تم إنشاء الملف {name}.",
         "folder_created": "تم إنشاء المجلد {name}.",
         "exists": "{name} موجود بالفعل.",
@@ -73,6 +75,8 @@ def _fail(language: str, key: str, **values) -> OperationResult:
 # --------------------------------------------------------------------------
 def ensure_workspace() -> Path:
     """Create the workspace with owner-only permissions (mode 700)."""
+    if WORKSPACE.is_symlink():
+        raise OSError("The workspace must not be a symbolic link")
     WORKSPACE.mkdir(mode=0o700, parents=True, exist_ok=True)
     try:
         WORKSPACE.chmod(0o700)  # also fixes a folder created earlier
@@ -103,12 +107,14 @@ def validate_name(name) -> str | None:
 def resolve_in_workspace(name: str) -> Path | None:
     """Join name to the workspace, resolve it, and make sure it stays inside.
 
-    resolve() follows symlinks, so a link pointing outside is detected.
-    Returns None if the final path is outside the workspace.
+    Reject symbolic links even when they point inside the workspace so a
+    command never renames or removes a different item from the one named.
     """
+    if validate_name(name) or WORKSPACE.is_symlink():
+        return None
     root = WORKSPACE.resolve()
-    target = (root / name.strip()).resolve()
-    if target == root or not target.is_relative_to(root):
+    target = root / name.strip()
+    if target.is_symlink() or target == root or not target.is_relative_to(root):
         return None
     return target
 
@@ -131,7 +137,7 @@ def list_files(language: str = "en") -> OperationResult:
     """List the workspace: folders first, hidden items skipped."""
     try:
         ensure_workspace()
-        entries = [p for p in WORKSPACE.iterdir() if not p.name.startswith(".")]
+        entries = [p for p in WORKSPACE.iterdir() if not p.name.startswith(".") and not p.is_symlink()]
         folders = sorted(p.name for p in entries if p.is_dir())
         files = sorted(p.name for p in entries if not p.is_dir())
     except OSError:
@@ -213,11 +219,16 @@ def _find_existing(name, language: str):
     # Case-insensitive fallback when Whisper capitalizes spoken filenames
     if WORKSPACE.exists():
         wanted = {c.lower() for c in candidates}
-        for entry in WORKSPACE.iterdir():
-            if entry.name.lower() in wanted:
-                path = resolve_in_workspace(entry.name)
-                if path is not None and path.exists():
-                    return path, None
+        matches = [entry for entry in WORKSPACE.iterdir()
+                   if entry.name.lower() in wanted]
+        if len(matches) > 1:
+            return None, _fail(language, "ambiguous", name=name)
+        if matches:
+            path = resolve_in_workspace(matches[0].name)
+            if path is None:
+                return None, _fail(language, "outside")
+            if path.exists():
+                return path, None
 
     return None, _fail(language, "not_found", name=name)
 
