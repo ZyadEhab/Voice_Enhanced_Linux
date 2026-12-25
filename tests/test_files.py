@@ -302,4 +302,36 @@ def test_delete_symlink_pointing_outside_is_refused(temp_workspace, tmp_path):
         pytest.skip("symlinks not available on this system")
     assert not files.delete_file("link").success
     assert target.read_text() == "precious"
- 
+
+def test_internal_symlink_does_not_delete_target(temp_workspace):
+    files.create_file("original")
+    original = temp_workspace / "original.txt"
+    (temp_workspace / "shortcut.txt").symlink_to(original)
+    assert not files.delete_file("shortcut.txt").success
+    assert not files.rename_file("shortcut.txt", "renamed").success
+    assert original.exists()
+
+
+def test_dangling_symlink_does_not_create_target(temp_workspace):
+    files.ensure_workspace()
+    missing = temp_workspace / "missing.txt"
+    (temp_workspace / "shortcut.txt").symlink_to(missing)
+    assert not files.create_file("shortcut").success
+    assert not missing.exists()
+
+
+def test_case_insensitive_ambiguity_does_not_delete_arbitrary_file(temp_workspace):
+    files.create_file("Report")
+    files.create_file("REPORT")
+    result = files.delete_file("report")
+    assert not result.success
+    assert (temp_workspace / "Report.txt").exists()
+    assert (temp_workspace / "REPORT.txt").exists()
+
+
+def test_workspace_symlink_refused(temp_workspace, tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    temp_workspace.symlink_to(outside, target_is_directory=True)
+    assert not files.create_file("unexpected").success
+    assert not (outside / "unexpected.txt").exists()

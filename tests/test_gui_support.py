@@ -85,3 +85,39 @@ class StandInPipelineTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_tts_worker_survives_speaker_exception():
+    import queue
+    from types import SimpleNamespace
+    from gui.app import App, _STOP_TTS
+    spoken = []
+
+    def flaky_speaker(message, language):
+        if message == "broken":
+            raise RuntimeError("speaker failed")
+        spoken.append((message, language))
+
+    q = queue.Queue()
+    q.put(("broken", "en"))
+    q.put(("next", "ar"))
+    q.put(_STOP_TTS)
+    fake_app = SimpleNamespace(_tts_queue=q, _closing=False, _voice_on=True,
+                               _busy=True, _speak=flaky_speaker, emit=lambda event: None)
+    App._tts_loop(fake_app)
+    assert spoken == [("next", "ar")]
+    assert q.unfinished_tasks == 0
+
+
+def test_confirm_uses_captured_language_without_tk_read():
+    from types import SimpleNamespace
+    from gui.app import App
+
+    class ImmediateQueue:
+        def put(self, request):
+            assert request.language == "ar"
+            request.answer = True
+            request.done.set()
+
+    fake_app = SimpleNamespace(_queue=ImmediateQueue(), _pipeline_language="ar")
+    assert App.confirm(fake_app, "تأكيد")

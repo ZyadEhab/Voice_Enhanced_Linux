@@ -76,3 +76,13 @@ def test_system_info():
 def test_runner_rejects_invalid_before_routing():
     r = runner.execute(intent("OPEN_APPLICATION", app="bash; rm -rf /"))
     assert not r.success
+
+@pytest.mark.parametrize("payload", [
+    {"intent": "LIST_FILES", "params": []},
+    {"intent": "LIST_FILES", "params": False},
+    {"intent": "LIST_FILES", "missing": 123},
+    intent("CREATE_FILE", name=" .hidden "),
+])
+def test_malformed_command_fails_closed(payload):
+    assert not validate(payload).allowed
+    assert not runner.execute(payload).success
